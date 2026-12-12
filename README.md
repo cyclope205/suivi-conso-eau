@@ -107,7 +107,7 @@ Suivi Conso Eau n'est pas dans la liste par défaut de HACS : le bouton ci-desso
 - **Export** : icône d'export dans l'en-tête de la carte. Au choix, toutes les années ou une seule (les factures dont la période se termine cette année-là). Le CSV exporté est réimportable tel quel. Un administrateur peut aussi cocher « Inclure les photos » : il obtient un fichier ZIP (`factures.csv` et un dossier `photos`, avec deux colonnes `photo_recto` et `photo_verso`). L'import ne relit pas les photos d'un ZIP : il lit seulement le CSV.
 - **Capteurs** : volume cumulé, coût TTC cumulé, dernier prix au m³.
 
-## 🚨🚨🚨 ATTENTION : mises en garde sur la transmission des factures à l'IA 🚨🚨🚨
+## 🚨 ATTENTION : mises en garde sur la transmission des factures à l'IA 🚨
 
 > ### 🚨 LIRE UNE FACTURE PAR PHOTO = ENVOYER LES IMAGES DE VOTRE FACTURE À L'ENTITÉ TÂCHE IA QUE VOUS AVEZ CHOISIE.
 
