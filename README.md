@@ -43,6 +43,18 @@ En remerciement, votre nom apparaîtra (de façon anonymisée) dans la section �
 
 Intégration Home Assistant : suivi du volume, du coût TTC et du prix au m³ de l'eau, à partir des factures papier (photo lue par une IA, ou import CSV).
 
+> ## 🚨🚨🚨 ATTENTION : VOS FACTURES SONT ENVOYÉES À UNE IA 🚨🚨🚨
+>
+> ### 🚨 LIRE UNE FACTURE PAR PHOTO = ENVOYER LES IMAGES DE VOTRE FACTURE À L'ENTITÉ TÂCHE IA QUE VOUS AVEZ CHOISIE.
+>
+> 🚨 **Avec un service en ligne, ces images QUITTENT VOTRE RÉSEAU.** L'intégration n'a aucun contrôle sur ce que le fournisseur en fait.
+>
+> 🚨 **Une facture contient des données personnelles** : nom et adresse, **identifiant et code d'accès à l'espace abonné**, adresse e-mail, **IBAN (souvent partiel)**, numéro de compteur. La consigne donnée à l'IA de ne rien recopier n'est qu'une consigne : **l'image envoyée, elle, contient tout.**
+>
+> 🚨 **MASQUEZ ces zones avant de photographier** (identifiant, code d'accès, IBAN, adresse, e-mail), et n'envoyez que les factures que vous acceptez de partager avec ce fournisseur.
+>
+> 👉 Détails en bas de cette page : [Mises en garde sur la transmission des factures à l'IA](#-mises-en-garde-sur-la-transmission-des-factures-à-lia).
+
 > ## ⚠️ À lire avant tout : des périodes de relevé, pas des années civiles
 >
 > Les valeurs saisies sont celles **des périodes de relevé imprimées sur chaque facture** (par exemple du 19/12/2011 au 07/07/2012). Une facture ne correspond **jamais forcément à une année civile**, ni à un mois.
@@ -107,7 +119,7 @@ Suivi Conso Eau n'est pas dans la liste par défaut de HACS : le bouton ci-desso
 - **Export** : icône d'export dans l'en-tête de la carte. Au choix, toutes les années ou une seule (les factures dont la période se termine cette année-là). Le CSV exporté est réimportable tel quel. Un administrateur peut aussi cocher « Inclure les photos » : il obtient un fichier ZIP (`factures.csv` et un dossier `photos`, avec deux colonnes `photo_recto` et `photo_verso`). L'import ne relit pas les photos d'un ZIP : il lit seulement le CSV.
 - **Capteurs** : volume cumulé, coût TTC cumulé, dernier prix au m³.
 
-## Mises en garde sur la transmission des factures à l'IA
+## 🚨 Mises en garde sur la transmission des factures à l'IA
 
 Lire une facture par photo signifie **envoyer les images de votre facture à l'entité Tâche IA que vous avez choisie**.
 
