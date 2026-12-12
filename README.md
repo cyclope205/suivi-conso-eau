@@ -43,18 +43,6 @@ En remerciement, votre nom apparaîtra (de façon anonymisée) dans la section �
 
 Intégration Home Assistant : suivi du volume, du coût TTC et du prix au m³ de l'eau, à partir des factures papier (photo lue par une IA, ou import CSV).
 
-> ## 🚨🚨🚨 ATTENTION: VOS FACTURES SONT ENVOYÉES À UNE IA 🚨🚨🚨
->
-> ### 🚨 LIRE UNE FACTURE PAR PHOTO = ENVOYER LES IMAGES DE VOTRE FACTURE À L'ENTITÉ TÂCHE IA QUE VOUS AVEZ CHOISIE.
->
-> 🚨 **Avec un service en ligne, ces images QUITTENT VOTRE RÉSEAU.** L'intégration n'a aucun contrôle sur ce que le fournisseur en fait.
->
-> 🚨 **Une facture contient des données personnelles** : nom et adresse, **identifiant et code d'accès à l'espace abonné**, adresse e-mail, **IBAN (souvent partiel)**, numéro de compteur. La consigne donnée à l'IA de ne rien recopier n'est qu'une consigne : **l'image envoyée, elle, contient tout.**
->
-> 🚨 **MASQUEZ ces zones avant de photographier** (identifiant, code d'accès, IBAN, adresse, e-mail), et n'envoyez que les factures que vous acceptez de partager avec ce fournisseur.
->
-> 👉 Détails en bas de cette page : [Mises en garde sur la transmission des factures à l'IA](#-mises-en-garde-sur-la-transmission-des-factures-à-lia).
-
 > ## ⚠️ À lire avant tout : des périodes de relevé, pas des années civiles
 >
 > Les valeurs saisies sont celles **des périodes de relevé imprimées sur chaque facture** (par exemple du 19/12/2011 au 07/07/2012). Une facture ne correspond **jamais forcément à une année civile**, ni à un mois.
@@ -119,15 +107,15 @@ Suivi Conso Eau n'est pas dans la liste par défaut de HACS : le bouton ci-desso
 - **Export** : icône d'export dans l'en-tête de la carte. Au choix, toutes les années ou une seule (les factures dont la période se termine cette année-là). Le CSV exporté est réimportable tel quel. Un administrateur peut aussi cocher « Inclure les photos » : il obtient un fichier ZIP (`factures.csv` et un dossier `photos`, avec deux colonnes `photo_recto` et `photo_verso`). L'import ne relit pas les photos d'un ZIP : il lit seulement le CSV.
 - **Capteurs** : volume cumulé, coût TTC cumulé, dernier prix au m³.
 
-## 🚨 Mises en garde sur la transmission des factures à l'IA
+## 🚨🚨🚨 ATTENTION : mises en garde sur la transmission des factures à l'IA 🚨🚨🚨
 
-Lire une facture par photo signifie **envoyer les images de votre facture à l'entité Tâche IA que vous avez choisie**.
+> ### 🚨 LIRE UNE FACTURE PAR PHOTO = ENVOYER LES IMAGES DE VOTRE FACTURE À L'ENTITÉ TÂCHE IA QUE VOUS AVEZ CHOISIE.
 
-- **Où vont les images ?** Là où ce fournisseur les traite. Avec un service en ligne, elles **quittent votre réseau**. Vérifiez ses conditions d'utilisation, sa politique de conservation des données et si vos données peuvent servir à entraîner ses modèles. L'intégration n'a aucun contrôle sur cela.
-- **Ce que contient une facture** : nom et adresse, identifiant et code d'accès à l'espace abonné, adresse e-mail, IBAN (souvent partiel), numéro de compteur, consommations. L'intégration demande à l'IA de ne recopier ni identifiant, ni code d'accès, ni IBAN, ni adresse, ni nom, mais **ce n'est qu'une consigne** : l'image envoyée, elle, contient bien ces informations.
-- **Recommandation** : masquez ces zones (identifiant, code d'accès, IBAN, adresse, e-mail) avant de photographier, quand la facture le permet, et n'envoyez que les factures que vous acceptez de partager avec ce fournisseur.
-- **Stockage local** : les photos sont conservées dans le dossier `media/suivi_conso_eau` de Home Assistant, avec la facture enregistrée. Elles sont supprimées si vous annulez l'ajout, si vous supprimez l'année ou si la facture est enregistrée de nouveau avec d'autres photos. Vérifiez si vos sauvegardes incluent le dossier `media`, et à qui vous donnez accès à votre Home Assistant.
-- **L'IA peut se tromper** : elle peut mal lire un chiffre, oublier une ligne ou confondre deux colonnes. Les contrôles automatiques en attrapent beaucoup, mais **pas toutes les erreurs**. Comparez toujours le résultat à la facture papier avant d'enregistrer.
+- 🚨 **Où vont les images ?** Là où ce fournisseur les traite. Avec un service en ligne, elles **QUITTENT VOTRE RÉSEAU**. Vérifiez ses conditions d'utilisation, sa politique de conservation des données et si vos données peuvent servir à entraîner ses modèles. L'intégration n'a aucun contrôle sur cela.
+- 🚨 **Ce que contient une facture** : nom et adresse, identifiant et code d'accès à l'espace abonné, adresse e-mail, IBAN (souvent partiel), numéro de compteur, consommations. L'intégration demande à l'IA de ne recopier ni identifiant, ni code d'accès, ni IBAN, ni adresse, ni nom, mais **ce n'est qu'une consigne** : **l'image envoyée, elle, contient tout.**
+- 🚨 **Recommandation : MASQUEZ** ces zones (identifiant, code d'accès, IBAN, adresse, e-mail) avant de photographier, quand la facture le permet, et n'envoyez que les factures que vous acceptez de partager avec ce fournisseur.
+- ⚠️ **Stockage local** : les photos sont conservées dans le dossier `media/suivi_conso_eau` de Home Assistant, avec la facture enregistrée. Elles sont supprimées si vous annulez l'ajout, si vous supprimez l'année ou si la facture est enregistrée de nouveau avec d'autres photos. Vérifiez si vos sauvegardes incluent le dossier `media`, et à qui vous donnez accès à votre Home Assistant.
+- ⚠️ **L'IA peut se tromper** : elle peut mal lire un chiffre, oublier une ligne ou confondre deux colonnes. Les contrôles automatiques en attrapent beaucoup, mais **pas toutes les erreurs**. Comparez toujours le résultat à la facture papier avant d'enregistrer.
 
 ## Limitation de responsabilité
 
