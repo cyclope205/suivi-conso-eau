@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {"user": {"title": "Suivi Conso Eau", "description": "Ajouter le suivi de la consommation d'eau."}},
+    "abort": {"single_instance_allowed": "Une seule instance est possible."}
+  },
+  "services": {
+    "import_csv": {
+      "name": "Importer un CSV de factures",
+      "description": "Analyse un CSV de factures ; avec « enregistrer », les ajoute si aucune erreur.",
+      "fields": {
+        "csv": {"name": "Contenu CSV", "description": "Texte du fichier CSV."},
+        "enregistrer": {"name": "Enregistrer", "description": "Enregistrer si l'analyse est sans erreur."}
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+    "domain": "suivi_conso_eau",
+    "name": "Suivi Conso Eau",
+    "after_dependencies": [
+        "media_source",
+        "ai_task"
+    ],
+    "codeowners": [
+        "@cyclope205"
+    ],
+    "config_flow": true,
+    "dependencies": [
+        "frontend",
+        "http",
+        "recorder",
+        "websocket_api"
+    ],
+    "documentation": "https://github.com/cyclope205/suivi-conso-eau",
+    "integration_type": "service",
+    "iot_class": "calculated",
+    "issue_tracker": "https://github.com/cyclope205/suivi-conso-eau/issues",
+    "requirements": [],
+    "single_config_entry": true,
+    "version": "0.20.1"
+}

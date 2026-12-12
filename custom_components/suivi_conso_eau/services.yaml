@@ -1,0 +1,22 @@
+import_csv:
+  fields:
+    csv:
+      required: true
+      selector:
+        text:
+          multiline: true
+    enregistrer:
+      default: false
+      selector:
+        boolean:
+
+delete_year:
+  fields:
+    annee:
+      required: true
+      example: 2021
+      selector:
+        number:
+          min: 1900
+          max: 2200
+          mode: box
