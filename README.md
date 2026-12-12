@@ -6,8 +6,39 @@
 [![Lint](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/lint.yml/badge.svg)](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/lint.yml)
 [![Issues](https://img.shields.io/github/issues/cyclope205/suivi-conso-eau)](https://github.com/cyclope205/suivi-conso-eau/issues)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/cyclope205/suivi-conso-eau/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/cyclope205/suivi-conso-eau/total)](https://github.com/cyclope205/suivi-conso-eau/releases)
+[![Downloads latest](https://img.shields.io/github/downloads/cyclope205/suivi-conso-eau/latest/total)](https://github.com/cyclope205/suivi-conso-eau/releases/latest)
 [![Stars](https://img.shields.io/github/stars/cyclope205/suivi-conso-eau)](https://github.com/cyclope205/suivi-conso-eau/stargazers)
 [![Forks](https://img.shields.io/github/forks/cyclope205/suivi-conso-eau)](https://github.com/cyclope205/suivi-conso-eau/network/members)
+
+---
+
+### ❤️ Sponsors GitHub
+
+<!--START_SECTION:github-sponsors-->
+<!-- Aucun sponsor GitHub public actif pour le moment -->
+<!--END_SECTION:github-sponsors-->
+
+---
+### ☕ Merci aux donateurs
+
+<!--START_SECTION:paypal-->
+
+<!--END_SECTION:paypal-->
+
+<!--START_SECTION:buy-me-a-coffee-->
+<!-- Les nouveaux dons seront ajoutés ici automatiquement -->
+<!--END_SECTION:buy-me-a-coffee-->
+
+---
+
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-cyclope205-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://bmc-eight-red.vercel.app/api/donate?repo=suivi-conso-eau) [![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://bmc-eight-red.vercel.app/api/paypal?repo=suivi-conso-eau&amount=5)
+
+### ☕ Offrez-moi un café pour m'aider à rester éveillé et coder vos intégrations préférées !
+
+En remerciement, votre nom apparaîtra (de façon anonymisée) dans la section « ☕ Merci aux donateurs » ci-dessus.
+
+---
 
 Intégration Home Assistant : suivi du volume, du coût TTC et du prix au m³ de l'eau, à partir des factures papier (photo lue par une IA, ou import CSV).
 
@@ -84,11 +115,3 @@ Voir aussi le fichier `LICENSE` du dépôt.
 Une ligne par ligne de facture ; l'en-tête de facture se renseigne sur la première ligne. Colonnes obligatoires : `facture;rubrique;montant_ht;taux_tva`. En-tête : `date_emission;type;periode_debut;periode_fin;compteur;index_ancien;index_nouveau;volume_m3;total_ttc;remplace;date_paiement`. Ligne : `libelle;quantite;unite;prix_unitaire_ht;ligne_debut;ligne_fin`. Voir `tests/fixtures/factures_fictives.csv`.
 
 Une régularisation indique `remplace` = numéro de l'acompte, qui n'est alors plus compté. Les périodes sans facture restent vides, sans estimation.
-
----
-
-### ❤️ Sponsors GitHub
-
-<!--START_SECTION:github-sponsors-->
-<!-- Aucun sponsor GitHub public actif pour le moment -->
-<!--END_SECTION:github-sponsors-->
