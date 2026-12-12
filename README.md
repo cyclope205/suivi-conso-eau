@@ -43,7 +43,7 @@ En remerciement, votre nom apparaîtra (de façon anonymisée) dans la section �
 
 Intégration Home Assistant : suivi du volume, du coût TTC et du prix au m³ de l'eau, à partir des factures papier (photo lue par une IA, ou import CSV).
 
-> ## 🚨🚨🚨 ATTENTION : VOS FACTURES SONT ENVOYÉES À UNE IA 🚨🚨🚨
+> ## 🚨🚨🚨 ATTENTION: VOS FACTURES SONT ENVOYÉES À UNE IA 🚨🚨🚨
 >
 > ### 🚨 LIRE UNE FACTURE PAR PHOTO = ENVOYER LES IMAGES DE VOTRE FACTURE À L'ENTITÉ TÂCHE IA QUE VOUS AVEZ CHOISIE.
 >
