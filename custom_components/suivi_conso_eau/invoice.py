@@ -167,6 +167,15 @@ class Invoice:
                     issues.append(f"{line.libelle} : quantité ou prix négatif")
             if line.debut and line.fin and line.fin < line.debut:
                 issues.append(f"{line.libelle} : la période de la ligne se termine avant son début")
+            elif (
+                line.debut
+                and line.fin
+                and self.periode_fin >= self.periode_debut
+                and (line.fin < self.periode_debut or line.debut > self.periode_fin)
+            ):
+                issues.append(
+                    f"{line.libelle} : la période de la ligne est hors de celle de la facture"
+                )
             if line.rubrique not in RUBRIQUES:
                 issues.append(f"rubrique inconnue : {line.rubrique}")
             if line.unite is not None and line.unite not in UNITES:
@@ -273,6 +282,8 @@ def _overlap_problems(allinv: dict[str, Invoice], new_keys: set[str]) -> list[st
         for kb, b in live[n + 1 :]:
             if b.periode_debut > a.periode_fin:
                 break  # triées par début : plus rien ne peut chevaucher a
+            if a.compteur and b.compteur and _key(a.compteur) != _key(b.compteur):
+                continue  # deux compteurs distincts peuvent facturer la même période
             if ka not in new_keys and kb not in new_keys:
                 continue
             common = (min(a.periode_fin, b.periode_fin) - b.periode_debut).days + 1

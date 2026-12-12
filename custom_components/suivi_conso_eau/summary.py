@@ -6,6 +6,7 @@ from typing import Any
 
 from .invoice import (
     Invoice,
+    _key,
     completions,
     find_duplicate,
     pending_links,
@@ -34,7 +35,7 @@ def _item(inv: Invoice, replaced_by: dict[str, str]) -> dict[str, Any]:
         "prix_m3": _f(prix_m3(inv)),
         "rubriques": {k: float(v) for k, v in inv.ht_by_rubrique().items()},
         "composantes": {k: float(v) for k, v in inv.components.items()},
-        "remplacee_par": replaced_by.get(inv.numero),
+        "remplacee_par": replaced_by.get(_key(inv.numero)),
         "image": inv.image,
         "image_verso": inv.image_verso,
         "anomalies": len(inv.check()),
@@ -42,7 +43,7 @@ def _item(inv: Invoice, replaced_by: dict[str, str]) -> dict[str, Any]:
 
 
 def build_summary(invoices: list[Invoice]) -> dict[str, Any]:
-    replaced_by = {i.remplace: i.numero for i in invoices if i.remplace}
+    replaced_by = {_key(i.remplace): i.numero for i in invoices if i.remplace}
     ordered = sorted(invoices, key=lambda i: (i.periode_fin, i.date_emission))
     items = [_item(i, replaced_by) for i in ordered]
     eff = effective(invoices)

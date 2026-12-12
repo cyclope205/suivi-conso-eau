@@ -7,15 +7,15 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from decimal import Decimal
 
-from .invoice import CENT, Invoice, money
+from .invoice import CENT, Invoice, _key, money
 
 MILLI = Decimal("0.001")
 
 
 def effective(invoices: list[Invoice]) -> list[Invoice]:
     """Écarte les factures remplacées par une régularisation, pour ne rien compter deux fois."""
-    replaced = {i.remplace for i in invoices if i.remplace}
-    return [i for i in invoices if i.numero not in replaced]
+    replaced = {_key(i.remplace) for i in invoices if i.remplace}
+    return [i for i in invoices if _key(i.numero) not in replaced]
 
 
 def effective_periods(invoices: list[Invoice]) -> dict[str, tuple[date, date]]:
@@ -23,15 +23,18 @@ def effective_periods(invoices: list[Invoice]) -> dict[str, tuple[date, date]]:
 
     Une facture peut commencer le jour même où la précédente se termine (le jour du relevé) :
     ce jour appartient alors à la première, la seconde commence le lendemain.
+    Chaque compteur est traité séparément : deux compteurs peuvent avoir la même période.
     """
     out: dict[str, tuple[date, date]] = {}
-    last_end: date | None = None
+    last_end: dict[str, date] = {}
     for inv in sorted(effective(invoices), key=lambda i: (i.periode_debut, i.periode_fin)):
+        meter = _key(inv.compteur)
         start = inv.periode_debut
-        if last_end is not None and start <= last_end < inv.periode_fin:
-            start = last_end + timedelta(days=1)
+        previous = last_end.get(meter)
+        if previous is not None and start <= previous < inv.periode_fin:
+            start = previous + timedelta(days=1)
         out[inv.numero] = (start, inv.periode_fin)
-        last_end = inv.periode_fin if last_end is None else max(last_end, inv.periode_fin)
+        last_end[meter] = inv.periode_fin if previous is None else max(previous, inv.periode_fin)
     return out
 
 
