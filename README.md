@@ -77,6 +77,24 @@ Captures réalisées avec des **factures fictives** (aucune donnée réelle).
 
 ## Installation
 
+### Via HACS (dépôt personnalisé)
+
+Suivi Conso Eau n'est pas dans la liste par défaut de HACS : le bouton ci-dessous propose de l'ajouter comme dépôt personnalisé.
+
+1. Ouvrir le dépôt dans HACS et l'installer :
+
+   [![Ouvrir dans HACS](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/badges/badge-hacs-fr.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyclope205&repository=suivi-conso-eau&category=integration)
+   [![Ouvrir dans Marketplace](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/badges/badge-marketplace-fr.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=cyclope205&repository=suivi-conso-eau&category=integration)
+
+   ou, dans HACS, menu ⋮ → Dépôts personnalisés → `https://github.com/cyclope205/suivi-conso-eau` → catégorie « Intégration ».
+2. Redémarrer Home Assistant, puis vider le cache du navigateur (Ctrl+F5).
+3. Ajouter l'intégration :
+   [![Ajouter l'intégration](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/badges/badge-add-integration-fr.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=suivi_conso_eau)
+   ou Paramètres → Appareils et services → Ajouter une intégration → rechercher « Suivi Conso Eau ».
+4. Ajouter `type: custom:suivi-conso-eau-card` à un tableau de bord (la carte est enregistrée automatiquement).
+
+### Installation manuelle
+
 1. Copier le dossier `custom_components/suivi_conso_eau` dans le dossier `custom_components` de Home Assistant.
 2. Redémarrer Home Assistant, puis vider le cache du navigateur (Ctrl+F5).
 3. Ajouter l'intégration (Paramètres > Appareils et services).
