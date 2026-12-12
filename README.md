@@ -1,5 +1,6 @@
 # Suivi Conso Eau
 
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![Release](https://img.shields.io/github/v/release/cyclope205/suivi-conso-eau)](https://github.com/cyclope205/suivi-conso-eau/releases)
 [![Build](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/validate.yml/badge.svg)](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/validate.yml)
 [![Tests](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/tests.yml/badge.svg)](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/tests.yml)
