@@ -133,7 +133,7 @@ def _view_get(tmp_path, invoices, admin=True, query=None):
     from custom_components.suivi_conso_eau.export_view import ExportZipView
 
     hass = MagicMock()
-    hass.config.media_dirs = {"local": str(tmp_path.parent)}
+    hass.config.path = lambda *parts: str(tmp_path)
     manager = MagicMock()
     manager.invoices = {i.numero: i for i in invoices}
     hass.data = {"suivi_conso_eau": manager}
@@ -151,8 +151,8 @@ def _view_get(tmp_path, invoices, admin=True, query=None):
 
 
 def test_zip_download_is_for_administrators_only(tmp_path):
-    folder = tmp_path / "suivi_conso_eau"
-    folder.mkdir()
+    folder = tmp_path / "suivi_conso_eau" / "photos"
+    folder.mkdir(parents=True)
     invoices = _with_photos(folder)
     assert _view_get(folder, invoices, admin=False).status == 403
     resp = _view_get(folder, invoices)

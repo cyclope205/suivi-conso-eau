@@ -121,7 +121,7 @@
     entity_volume: "sensor.volume_cumule", entity_cost: "sensor.cout_ttc_cumule",
     show_comparison: true, show_stats: true, show_monthly_chart: true, show_progress_chart: true, show_invoices: true
   };
-  var MEDIA_FOLDER = "media-source://media_source/local/suivi_conso_eau";
+  var PHOTO_API = "/api/suivi_conso_eau/photo";
 
   function esc(value) {
     var d = document.createElement("div");
@@ -385,13 +385,20 @@
         wrap.innerHTML = '<div class="msg">' + (k === 0 ? "Recto" : "Verso") + ' : chargement…</div>';
         dlg.querySelector("#vimg").appendChild(wrap);
         var fail = function (why) { wrap.innerHTML = '<div class="msg err">' + (k === 0 ? "Recto" : "Verso") + " : " + esc(why) + "</div>"; };
-        self._hass.callWS({ type: "media_source/resolve_media", media_content_id: id, expires: 300 }).then(function (r) {
+        // Les photos sont privées : lecture par une vue réservée aux administrateurs, avec le jeton de la session.
+        var name = String(id).split("/").pop();
+        self._hass.fetchWithAuth(PHOTO_API + "/" + encodeURIComponent(name)).then(function (resp) {
+          if (resp.status !== 200) throw new Error("code " + resp.status);
+          return resp.blob();
+        }).then(function (blob) {
           var img = document.createElement("img");
+          var url = URL.createObjectURL(blob);
+          img.addEventListener("load", function () { URL.revokeObjectURL(url); });
           img.alt = k === 0 ? "Recto de la facture" : "Verso de la facture";
           img.addEventListener("load", function () { var m = wrap.querySelector(".msg"); if (m) m.textContent = k === 0 ? "Recto" : "Verso"; });
           img.addEventListener("error", function () { fail("photo introuvable ou illisible."); });
           wrap.appendChild(img);
-          img.src = r.url;
+          img.src = url;
         }).catch(function (err) { fail("photo introuvable (" + ((err && err.message) || "erreur") + ")."); });
       });
     }
@@ -402,7 +409,7 @@
       var list = invoicesOfYear(this._data, year);
       if (!list.length) { alert("Aucune facture ne se termine en " + year + " : rien à supprimer."); return; }
       var msg = "Supprimer définitivement l'année " + year + " ?\n\nFactures supprimées (" + list.length + ") : " + list.map(function (f) { return f.numero; }).join(", ") +
-        "\nLes photos de ces factures seront aussi supprimées de /media.\nCette action est irréversible.";
+        "\nLes photos de ces factures seront aussi supprimées.\nCette action est irréversible.";
       var spill = list.filter(function (f) { return Number(f.debut.slice(0, 4)) < year; });
       if (spill.length) msg += "\n\nAttention : " + spill.map(function (f) { return f.numero; }).join(", ") + " couvre aussi " + (year - 1) + " ; cette partie disparaît aussi de " + (year - 1) + ".";
       if (!window.confirm(msg)) return;
@@ -449,7 +456,7 @@
               var lost = Number(resp.headers.get("X-Photos-Introuvables") || 0);
               return resp.blob().then(function (blob) {
                 download(blob, "suivi_conso_eau_" + tag + ".zip");
-                if (lost) show("Fichier téléchargé, mais " + lost + " photo(s) introuvable(s) dans le dossier media : elles ne sont pas dans le ZIP.", false, true);
+                if (lost) show("Fichier téléchargé, mais " + lost + " photo(s) introuvable(s) : elles ne sont pas dans le ZIP.", false, true);
                 else dlg.innerHTML = "";
               });
             }).catch(function (err) { show((err && err.message) || String(err), true, true); });
@@ -544,7 +551,7 @@
       this._setAdd({ mode: null, recto: null, verso: null, mediaRecto: null, mediaVerso: null, csv: "", preview: null, msg: "", err: false });
     }
 
-    // Retour depuis un doublon : les photos envoyées pour cet essai sont supprimées de /media, puis retour au choix.
+    // Retour depuis un doublon : les photos envoyées pour cet essai sont supprimées, puis retour au choix.
     _backFromDuplicate() {
       var self = this;
       this._removeUploaded().then(function () { self._backToChoice(); });
@@ -557,15 +564,14 @@
       var now = new Date(), pad = function (n) { return (n < 10 ? "0" : "") + n; };
       var name = "facture-" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds()) + "-" + side + ext;
       var fd = new FormData();
-      fd.append("media_content_id", MEDIA_FOLDER);
       fd.append("file", file, name);
-      return this._hass.fetchWithAuth("/api/media_source/local_source/upload", { method: "POST", body: fd }).then(function (resp) {
+      return this._hass.fetchWithAuth(PHOTO_API, { method: "POST", body: fd }).then(function (resp) {
         if (resp.status !== 200) throw new Error("Envoi refusé (code " + resp.status + "). Seul un compte administrateur peut envoyer une photo ; formats acceptés : images.");
         return resp.json();
       }).then(function (r) { return r.media_content_id; });
     }
 
-    // Envoie le recto puis le verso dans /media, puis fait lire les deux photos par l'IA.
+    // Envoie le recto puis le verso dans le dossier privé de l'intégration, puis fait lire les deux photos par l'IA.
     _send() {
       var self = this, a = this._add;
       this._setAdd({ busy: true, msg: "Envoi des photos…", err: false });
@@ -592,7 +598,7 @@
       var a = this._add, hass = this._hass;
       if (!a) return Promise.resolve();
       return Promise.all([a.mediaRecto, a.mediaVerso].filter(function (m) { return m; }).map(function (m) {
-        return hass.callWS({ type: "media_source/local_source/remove", media_content_id: m }).catch(function () {});
+        return hass.callWS({ type: "suivi_conso_eau/remove_photo", media_content_id: m }).catch(function () {});
       }));
     }
 
@@ -620,7 +626,7 @@
       }).catch(function (err) { self._setAdd({ busy: false, err: true, msg: (err && err.message) || String(err) }); });
     }
 
-    // Annulation : les photos envoyées pour cet essai sont supprimées de /media, rien n'est enregistré.
+    // Annulation : les photos envoyées pour cet essai sont supprimées, rien n'est enregistré.
     _cancelAdd() {
       var self = this;
       this._removeUploaded().then(function () { self._closeDialog(); });

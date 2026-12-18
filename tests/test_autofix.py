@@ -106,7 +106,7 @@ def _ws_read(responses, existing=()):
         handler, schema = hass.data[WS]["suivi_conso_eau/read_invoice"]
         conn = MagicMock()
         conn.user.is_admin = True
-        media = "media-source://media_source/local/suivi_conso_eau/p.jpg"
+        media = "media-source://suivi_conso_eau/p.jpg"
         handler(
             hass,
             conn,

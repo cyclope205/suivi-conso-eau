@@ -9,8 +9,8 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from .const import MEDIA_FOLDER_URI
 from .invoice import Invoice, Line
+from .photos import media_id_to_name
 from .reader import HEADER_COLUMNS, LINE_COLUMNS
 
 PHOTO_COLUMNS = (
@@ -86,11 +86,8 @@ def invoices_to_csv(
 
 def _photo_file(media_id: str | None, folder: Path) -> Path | None:
     """Fichier d'une photo de l'intégration, seulement s'il est directement dans son dossier."""
-    prefix = MEDIA_FOLDER_URI + "/"
-    if not media_id or not media_id.startswith(prefix):
-        return None
-    name = media_id[len(prefix) :]
-    if not name or "/" in name or "\\" in name or name.startswith("."):
+    name = media_id_to_name(media_id)
+    if name is None:
         return None
     path = folder / name
     return path if path.is_file() else None

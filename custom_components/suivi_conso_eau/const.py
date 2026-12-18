@@ -13,7 +13,13 @@ TOLERANCE_EUR = "0.02"
 
 SIGNAL_UPDATED = f"{DOMAIN}_updated"
 
-# Dossier des photos de factures, dans le dossier « media » de Home Assistant (protégé par l'authentification).
-MEDIA_DIR_ID = "local"
-MEDIA_FOLDER_NAME = "suivi_conso_eau"
-MEDIA_FOLDER_URI = f"media-source://media_source/{MEDIA_DIR_ID}/{MEDIA_FOLDER_NAME}"
+# Photos de factures : dossier privé `<config>/suivi_conso_eau/photos`, hors des dossiers « media »
+# que tout utilisateur de Home Assistant peut parcourir. Identifiants : `media-source://suivi_conso_eau/<fichier>`.
+PHOTO_DIR_NAME = "photos"
+MEDIA_FOLDER_URI = f"media-source://{DOMAIN}"
+MAX_PHOTO_BYTES = 20 * 1024 * 1024
+
+# Ancien emplacement (dossier « media » de Home Assistant), conservé pour migrer les photos existantes.
+OLD_MEDIA_DIR_ID = "local"
+OLD_MEDIA_FOLDER_NAME = "suivi_conso_eau"
+OLD_MEDIA_FOLDER_URI = f"media-source://media_source/{OLD_MEDIA_DIR_ID}/{OLD_MEDIA_FOLDER_NAME}"

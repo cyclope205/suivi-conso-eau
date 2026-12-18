@@ -70,7 +70,7 @@ Captures réalisées avec des **factures fictives** (aucune donnée réelle).
 - Home Assistant avec les intégrations de base `frontend`, `http`, `recorder` et `websocket_api` (déclarées dans le `manifest.json`).
 - Pour la **lecture des factures par photo** : une entité **Tâche IA** (`ai_task`) capable de lire des images. Dans les essais, c'est l'entité `ai_task.google_ai_task` qui a été utilisée ; aucune autre n'a été testée. L'intégration `media_source` doit aussi être disponible.
 - Un compte Home Assistant **administrateur** : seul un administrateur peut envoyer une photo ou enregistrer une facture.
-- Le dossier `media` de Home Assistant, où les photos sont placées dans le sous-dossier `suivi_conso_eau`.
+- Les photos sont rangées dans le dossier de configuration de Home Assistant (`suivi_conso_eau/photos`), hors des dossiers `media` : seul un administrateur peut les envoyer et les afficher.
 - Les deux faces de la facture (**recto et verso**) en images ; les PDF ne sont pas acceptés.
 - Sans photo, l'import par **CSV** (service `suivi_conso_eau.import_csv` ou fenêtre de la carte) ne demande aucune IA.
 - Versions de Home Assistant utilisées pour les tests automatiques : 2026.2 et 2026.12. La version minimale n'a pas été déterminée.
@@ -103,7 +103,7 @@ Suivi Conso Eau n'est pas dans la liste par défaut de HACS : le bouton ci-desso
 ## Utilisation
 
 - **Par photo** : bouton d'ajout de la carte, puis « Choisir les photos de la facture » (recto puis verso). L'IA lit la facture ; l'intégration contrôle chaque ligne (quantité × prix, TVA, total TTC recalculé contre le total imprimé), relance l'IA si elle trouve des incohérences, et corrige automatiquement les erreurs de lecture connues. L'enregistrement n'est possible que si le contrôle est entièrement cohérent.
-- **Par CSV** : appeler le service `suivi_conso_eau.import_csv` avec le contenu d'un CSV. Sans `enregistrer`, il ne fait que l'aperçu (erreurs et incohérences de totaux). Avec `enregistrer: true`, il enregistre si l'aperçu est sans erreur.
+- **Par CSV** : appeler le service `suivi_conso_eau.import_csv` (réservé aux administrateurs, comme `suivi_conso_eau.delete_year`) avec le contenu d'un CSV. Sans `enregistrer`, il ne fait que l'aperçu (erreurs et incohérences de totaux). Avec `enregistrer: true`, il enregistre si l'aperçu est sans erreur.
 - **Export** : icône d'export dans l'en-tête de la carte. Au choix, toutes les années ou une seule (les factures dont la période se termine cette année-là). Le CSV exporté est réimportable tel quel. Un administrateur peut aussi cocher « Inclure les photos » : il obtient un fichier ZIP (`factures.csv` et un dossier `photos`, avec deux colonnes `photo_recto` et `photo_verso`). L'import ne relit pas les photos d'un ZIP : il lit seulement le CSV.
 - **Capteurs** : volume cumulé, coût TTC cumulé, dernier prix au m³.
 
@@ -114,7 +114,7 @@ Suivi Conso Eau n'est pas dans la liste par défaut de HACS : le bouton ci-desso
 - 🚨 **Où vont les images ?** Là où ce fournisseur les traite. Avec un service en ligne, elles **QUITTENT VOTRE RÉSEAU**. Vérifiez ses conditions d'utilisation, sa politique de conservation des données et si vos données peuvent servir à entraîner ses modèles. L'intégration n'a aucun contrôle sur cela.
 - 🚨 **Ce que contient une facture** : nom et adresse, identifiant et code d'accès à l'espace abonné, adresse e-mail, IBAN (souvent partiel), numéro de compteur, consommations. L'intégration demande à l'IA de ne recopier ni identifiant, ni code d'accès, ni IBAN, ni adresse, ni nom, mais **ce n'est qu'une consigne** : **l'image envoyée, elle, contient tout.**
 - 🚨 **Recommandation : MASQUEZ** ces zones (identifiant, code d'accès, IBAN, adresse, e-mail) avant de photographier, quand la facture le permet, et n'envoyez que les factures que vous acceptez de partager avec ce fournisseur.
-- ⚠️ **Stockage local** : les photos sont conservées dans le dossier `media/suivi_conso_eau` de Home Assistant, avec la facture enregistrée. Elles sont supprimées si vous annulez l'ajout, si vous supprimez l'année ou si la facture est enregistrée de nouveau avec d'autres photos. Vérifiez si vos sauvegardes incluent le dossier `media`, et à qui vous donnez accès à votre Home Assistant.
+- ⚠️ **Stockage local** : les photos sont conservées dans le dossier `suivi_conso_eau/photos` de votre dossier de configuration Home Assistant, hors des dossiers `media` (le navigateur de médias ne les montre pas). Seul un administrateur peut les envoyer, les afficher ou les exporter. Au démarrage, les photos d'une version précédente sont déplacées automatiquement depuis `media/suivi_conso_eau`. Elles sont supprimées si vous annulez l'ajout, si vous supprimez l'année ou si la facture est enregistrée de nouveau avec d'autres photos. Vérifiez que vos sauvegardes incluent le dossier de configuration, et à qui vous donnez accès à votre Home Assistant.
 - ⚠️ **L'IA peut se tromper** : elle peut mal lire un chiffre, oublier une ligne ou confondre deux colonnes. Les contrôles automatiques en attrapent beaucoup, mais **pas toutes les erreurs**. Comparez toujours le résultat à la facture papier avant d'enregistrer.
 
 ## Limitation de responsabilité

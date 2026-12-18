@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from aiohttp import web
 
 from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN, MEDIA_DIR_ID, MEDIA_FOLDER_NAME
+from .const import DOMAIN
 from .export import build_zip
+from .photos import photo_dir
 
 
 class ExportZipView(HomeAssistantView):
@@ -40,10 +39,7 @@ class ExportZipView(HomeAssistantView):
             invoices = [i for i in invoices if i.periode_fin.year == year]
         if not invoices:
             return web.Response(status=404, text="Aucune facture à exporter")
-        base = self.hass.config.media_dirs.get(MEDIA_DIR_ID)
-        if base is None:
-            return web.Response(status=404, text="Dossier media introuvable")
-        folder = Path(base) / MEDIA_FOLDER_NAME
+        folder = photo_dir(self.hass)
         data, added, missing = await self.hass.async_add_executor_job(build_zip, invoices, folder)
         return web.Response(
             body=data,

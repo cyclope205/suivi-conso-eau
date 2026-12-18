@@ -11,7 +11,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
 from .autofix import repair_data
-from .const import DOMAIN, MEDIA_FOLDER_URI
+from .const import DOMAIN
 from .csv_import import CsvImportError, parse_csv
 from .export import invoices_to_csv
 from .invoice import (
@@ -21,6 +21,7 @@ from .invoice import (
     replacement_problems,
     with_links,
 )
+from .photos import media_id_to_name
 from .reader import INSTRUCTIONS, build_structure, to_csv
 from .summary import build_preview, build_summary, split_duplicates
 
@@ -33,6 +34,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_save_invoice)
     websocket_api.async_register_command(hass, ws_delete_year)
     websocket_api.async_register_command(hass, ws_export_csv)
+    websocket_api.async_register_command(hass, ws_remove_photo)
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -75,7 +77,7 @@ def _existing(hass: HomeAssistant) -> list:
 
 
 def _is_own_media(media_id: str) -> bool:
-    return media_id.startswith(MEDIA_FOLDER_URI + "/") and ".." not in media_id
+    return media_id_to_name(media_id) is not None
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/summary"})
@@ -320,4 +322,20 @@ def ws_export_csv(hass: HomeAssistant, connection, msg) -> None:
     nom = "suivi_conso_eau_" + (str(year) if year is not None else "toutes_les_annees") + ".csv"
     connection.send_result(
         msg["id"], {"csv": invoices_to_csv(invoices), "nom": nom, "nombre": len(invoices)}
+    )
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/remove_photo", vol.Required("media_content_id"): str}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_remove_photo(hass: HomeAssistant, connection, msg) -> None:
+    """Supprime une photo envoyée mais pas encore rattachée à une facture (essai annulé)."""
+    manager = hass.data.get(DOMAIN)
+    if manager is None or not _is_own_media(msg["media_content_id"]):
+        connection.send_error(msg["id"], "invalid_media", "Photo hors du dossier de l'intégration")
+        return
+    connection.send_result(
+        msg["id"], {"supprimee": await manager.async_delete_image(msg["media_content_id"])}
     )
