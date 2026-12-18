@@ -11,14 +11,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.components import ai_task
 
-try:
-    from homeassistant.components.media_source.const import DATA_LOCAL_SOURCE
-except ImportError:  # HA ancien (ex. 2026.2) : la constante n'existe pas
-    DATA_LOCAL_SOURCE = None
-
-needs_local_source = pytest.mark.skipif(
-    DATA_LOCAL_SOURCE is None, reason="DATA_LOCAL_SOURCE absent de cette version de Home Assistant"
-)
 from homeassistant.helpers import selector
 
 import custom_components.suivi_conso_eau as integ
@@ -81,42 +73,91 @@ def test_delete_year_without_invoice_changes_nothing(invoices):
     assert len(manager.invoices) == 9
 
 
-@needs_local_source
-def test_delete_image_only_inside_integration_folder(invoices):
+def _real_manager(invoices, tmp_path):
+    """Manager dont les photos vivent dans un vrai dossier temporaire."""
     manager = _manager(invoices)
-    source = MagicMock(async_delete_media=AsyncMock())
-    manager.hass.data = {DATA_LOCAL_SOURCE: source}
+    manager.hass.config.path = lambda *parts: str(tmp_path.joinpath(*parts))
+    manager.hass.config.media_dirs = {"local": str(tmp_path / "media")}
+
+    async def run(fn, *args):
+        return fn(*args)
+
+    manager.hass.async_add_executor_job = run
+    return manager
+
+
+def _put(tmp_path, name, data=b"x"):
+    folder = tmp_path / "suivi_conso_eau" / "photos"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_bytes(data)
+    return folder / name
+
+
+def test_delete_image_only_inside_integration_folder(invoices, tmp_path):
+    manager = _real_manager(invoices, tmp_path)
+    (tmp_path / "secret.jpg").write_bytes(b"S")
     for outside in (
         "media-source://media_source/local/autre/photo.jpg",
         f"{MEDIA_FOLDER_URI}/../secret.jpg",
-        "media-source://media_source/local/suivi_conso_eau_bis/x.jpg",
+        f"{MEDIA_FOLDER_URI}/sous/dossier.jpg",
+        "media-source://suivi_conso_eau_bis/x.jpg",
     ):
         assert asyncio.run(manager.async_delete_image(outside)) is False
-    source.async_delete_media.assert_not_awaited()
+    assert (tmp_path / "secret.jpg").exists()
+    photo = _put(tmp_path, "facture-20261212-000000-recto.jpg")
     assert asyncio.run(manager.async_delete_image(PHOTO)) is True
-    source.async_delete_media.assert_awaited_once()
+    assert not photo.exists()
 
 
-@needs_local_source
-def test_delete_image_kept_while_another_invoice_uses_it(invoices):
-    manager = _manager(invoices)
-    source = MagicMock(async_delete_media=AsyncMock())
-    manager.hass.data = {DATA_LOCAL_SOURCE: source}
+def test_delete_image_kept_while_another_invoice_uses_it(invoices, tmp_path):
+    manager = _real_manager(invoices, tmp_path)
+    photo = _put(tmp_path, "facture-20261212-000000-recto.jpg")
     manager.invoices["2010/10101 A"].image = PHOTO
     assert asyncio.run(manager.async_delete_image(PHOTO)) is False
-    source.async_delete_media.assert_not_awaited()
+    assert photo.exists()
 
 
-@needs_local_source
-def test_missing_file_is_not_an_error(invoices):
-    manager = _manager(invoices)
-    manager.hass.data = {
-        DATA_LOCAL_SOURCE: MagicMock(async_delete_media=AsyncMock(side_effect=FileNotFoundError))
-    }
+def test_missing_file_is_not_an_error(invoices, tmp_path):
+    manager = _real_manager(invoices, tmp_path)
     assert asyncio.run(manager.async_delete_image(PHOTO)) is True
 
 
-@needs_local_source
+def test_old_media_photos_are_moved_out_of_the_media_folder(invoices, tmp_path):
+    manager = _real_manager(invoices, tmp_path)
+    media = tmp_path / "media" / "suivi_conso_eau"
+    media.mkdir(parents=True)
+    (media / "ancienne-recto.jpg").write_bytes(b"R")
+    (media / "ancienne-verso.jpg").write_bytes(b"V")
+    old = "media-source://media_source/local/suivi_conso_eau"
+    inv = manager.invoices["2010/10101 A"]
+    inv.image, inv.image_verso = f"{old}/ancienne-recto.jpg", f"{old}/ancienne-verso.jpg"
+    asyncio.run(manager._migrate_photos())
+    assert (inv.image, inv.image_verso) == (
+        f"{MEDIA_FOLDER_URI}/ancienne-recto.jpg",
+        f"{MEDIA_FOLDER_URI}/ancienne-verso.jpg",
+    )
+    assert not list(media.iterdir())
+    folder = tmp_path / "suivi_conso_eau" / "photos"
+    assert (folder / "ancienne-recto.jpg").read_bytes() == b"R"
+    manager._save.assert_awaited_once()
+
+
+def test_services_are_admin_only(invoices):
+    from homeassistant.exceptions import Unauthorized
+
+    hass = MagicMock()
+    hass.services.async_register = MagicMock()
+    asyncio.run(integ.async_setup(hass, {}))
+    registered = {c.args[1]: c.args[2] for c in hass.services.async_register.call_args_list}
+    assert set(registered) == {"delete_year", "import_csv"}
+    for handler in registered.values():
+        user = MagicMock(is_admin=False)
+        hass.auth.async_get_user = AsyncMock(return_value=user)
+        call = MagicMock(context=MagicMock(user_id="u1"), data={"annee": 2010})
+        with pytest.raises(Unauthorized):
+            asyncio.run(handler(call))
+
+
 def test_replacing_an_invoice_removes_its_old_photo(invoices):
     manager = _manager(invoices)
     manager.invoices["2010/10101 A"].image = PHOTO
@@ -641,22 +682,6 @@ def test_cost_follows_line_dates_when_invoice_has_them(invoices):
     )
     # Le volume reste réparti au prorata des jours.
     assert round(float(years[2017].volume), 3) == 89.645
-
-
-def test_delete_image_is_refused_cleanly_when_ha_has_no_local_source_constant(invoices):
-    """Sur un HA qui n'a pas DATA_LOCAL_SOURCE, la suppression de photo échoue proprement (False), sans exception."""
-    import builtins
-
-    manager = _manager(invoices)
-    real_import = builtins.__import__
-
-    def fake(name, *args, **kwargs):
-        if name == "homeassistant.components.media_source.const":
-            raise ImportError("absent")
-        return real_import(name, *args, **kwargs)
-
-    with patch("builtins.__import__", side_effect=fake):
-        assert asyncio.run(manager.async_delete_image(PHOTO)) is False
 
 
 def _periode(inv, debut, fin, numero):

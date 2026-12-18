@@ -12,14 +12,16 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.storage import Store
 
-from .const import DOMAIN, MEDIA_FOLDER_URI, SIGNAL_UPDATED
+from .const import DOMAIN, OLD_MEDIA_FOLDER_URI, SIGNAL_UPDATED
 from . import ws_api
 from .card_register import async_register_card
 from .csv_import import CsvImportError, parse_csv
 from .export_view import ExportZipView
 from .invoice import Invoice, replacement_problems
+from .photos import PhotoUploadView, PhotoView, migrate_media_photos, photo_file
 from .recorder_stats import async_publish, async_reset
 from .serialize import invoice_from_dict, invoice_to_dict
 
@@ -49,6 +51,30 @@ class Manager:
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.invoices = {d["numero"]: invoice_from_dict(d) for d in data.get("invoices", [])}
+        await self._migrate_photos()
+
+    async def _migrate_photos(self) -> None:
+        """Déplace les photos de l'ancien dossier `media` vers le dossier privé de l'intégration."""
+        old_ids = sorted(
+            {
+                m
+                for i in self.invoices.values()
+                for m in _photos(i)
+                if m.startswith(OLD_MEDIA_FOLDER_URI + "/")
+            }
+        )
+        if not old_ids:
+            return
+        moved = await self.hass.async_add_executor_job(migrate_media_photos, self.hass, old_ids)
+        if not moved:
+            return
+        for inv in self.invoices.values():
+            inv.image = moved.get(inv.image, inv.image) if inv.image else inv.image
+            inv.image_verso = (
+                moved.get(inv.image_verso, inv.image_verso) if inv.image_verso else inv.image_verso
+            )
+        await self._save()
+        _LOGGER.info("%d photo(s) de factures déplacée(s) hors du dossier media", len(moved))
 
     async def _save(self) -> None:
         await self._store.async_save(
@@ -92,33 +118,19 @@ class Manager:
         return [i.numero for i in doomed]
 
     async def async_delete_image(self, media_id: str) -> bool:
-        """Supprime une photo de `/media/suivi_conso_eau`, sauf si une autre facture l'utilise.
+        """Supprime une photo de l'intégration, sauf si une autre facture l'utilise.
 
-        Refuse tout identifiant situé hors de ce dossier : l'intégration ne touche à aucun autre fichier.
+        Refuse tout identifiant situé hors du dossier privé : l'intégration ne touche à aucun autre fichier.
         """
-        if not media_id.startswith(MEDIA_FOLDER_URI + "/") or ".." in media_id:
+        path = photo_file(self.hass, media_id)
+        if path is None:
             _LOGGER.warning("Photo ignorée (hors du dossier de l'intégration) : %s", media_id)
             return False
         if any(media_id in _photos(i) for i in self.invoices.values()):
             return False
-        from homeassistant.components.media_source import MediaSourceItem
-
         try:
-            from homeassistant.components.media_source.const import DATA_LOCAL_SOURCE
-        except ImportError:  # HA plus ancien : la source locale n'est pas accessible de cette façon
-            _LOGGER.warning(
-                "Photo %s non supprimée : version de Home Assistant non prise en charge", media_id
-            )
-            return False
-        source = self.hass.data.get(DATA_LOCAL_SOURCE)
-        if source is None:
-            return False
-        try:
-            item = MediaSourceItem.from_uri(self.hass, media_id, None)
-            await source.async_delete_media(item)
-        except FileNotFoundError:
-            return True  # déjà absente
-        except Exception as err:  # noqa: BLE001 - on ne bloque pas la suppression des données
+            await self.hass.async_add_executor_job(path.unlink, True)
+        except OSError as err:
             _LOGGER.warning("Impossible de supprimer la photo %s : %s", media_id, err)
             return False
         return True
@@ -164,21 +176,26 @@ async def _handle_delete_year(call: ServiceCall) -> dict[str, Any]:
 
 
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         "delete_year",
         _handle_delete_year,
         schema=DELETE_YEAR_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         "import_csv",
         _handle_import,
         schema=IMPORT_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.http.register_view(ExportZipView(hass))  # une seule fois par démarrage de Home Assistant
+    # Une seule fois par démarrage de Home Assistant ; toutes ces vues sont réservées aux administrateurs.
+    hass.http.register_view(ExportZipView(hass))
+    hass.http.register_view(PhotoUploadView(hass))
+    hass.http.register_view(PhotoView(hass))
     return True
 
 
