@@ -241,6 +241,7 @@
       var flags = (f.remplacee_par ? " · remplacée par " + esc(f.remplacee_par) : "") + (f.anomalies ? ' · <span class="warn">à vérifier</span>' : "");
       var eye = f.image
         ? '<button type="button" class="icon-btn" data-view="' + esc(f.image) + '" data-verso="' + esc(f.image_verso || "") + '" title="Afficher la facture (recto et verso)"><ha-icon icon="mdi:file-image-outline"></ha-icon></button>'
+        : f.photo ? "" // photo réservée aux administrateurs : pas de bouton, son affichage serait refusé
         : '<span class="inv-sub" title="Aucune photo enregistrée pour cette facture">sans photo</span>';
       return '<div class="inv-row"><div class="inv-main"><div>' + esc(f.numero) + ' <span class="chip ' + esc(f.type) + '">' + esc(f.type) + "</span></div>" +
         '<div class="inv-sub">' + frDate(f.debut) + " → " + frDate(f.fin) + " · " + fmt(f.volume, 1) + " m³ · " + fmt(f.ttc, 2) + " € TTC" + (f.date_paiement ? " · à payer avant le " + frDate(f.date_paiement) : "") + flags + "</div></div>" + eye + "</div>";

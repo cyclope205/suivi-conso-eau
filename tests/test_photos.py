@@ -1,6 +1,8 @@
 """Photos de factures : stockage privé, vues réservées aux administrateurs, source média."""
 
 import asyncio
+import errno
+import os
 from unittest.mock import MagicMock
 
 import aiohttp
@@ -9,12 +11,13 @@ from aiohttp.test_utils import TestClient, TestServer
 from homeassistant.components.http import KEY_HASS_USER
 from homeassistant.components.media_source import Unresolvable
 
-from custom_components.suivi_conso_eau.const import MEDIA_FOLDER_URI
+from custom_components.suivi_conso_eau.const import MEDIA_FOLDER_URI, OLD_MEDIA_FOLDER_URI
 from custom_components.suivi_conso_eau.media_source import InvoicePhotoSource
 from custom_components.suivi_conso_eau.photos import (
     PhotoUploadView,
     PhotoView,
     media_id_to_name,
+    migrate_media_photos,
     photo_dir,
 )
 
@@ -136,3 +139,41 @@ def test_media_source_resolves_to_the_private_file(tmp_path):
             pass
         else:
             raise AssertionError(bad)
+
+
+def _cross_device(monkeypatch):
+    """Comme sur HA OS : tout renommage entre « media » et la configuration échoue (EXDEV)."""
+
+    def refuse(*args, **kwargs):
+        raise OSError(errno.EXDEV, "Invalid cross-device link")
+
+    monkeypatch.setattr(os, "rename", refuse)
+    monkeypatch.setattr(os, "replace", refuse)
+
+
+def _media(tmp_path, data=b"PHOTO"):
+    hass = _hass(tmp_path)
+    hass.config.media_dirs = {"local": str(tmp_path / "media")}
+    source = tmp_path / "media" / "suivi_conso_eau" / "p.jpg"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(data)
+    return hass, source
+
+
+def test_migration_moves_photos_across_mounts(tmp_path, monkeypatch):
+    hass, source = _media(tmp_path)
+    _cross_device(monkeypatch)
+    old = f"{OLD_MEDIA_FOLDER_URI}/p.jpg"
+    assert migrate_media_photos(hass, [old]) == {old: f"{MEDIA_FOLDER_URI}/p.jpg"}
+    assert not source.exists()
+    assert (photo_dir(hass) / "p.jpg").read_bytes() == b"PHOTO"
+
+
+def test_migration_redoes_a_partial_copy_without_losing_the_original(tmp_path, monkeypatch):
+    hass, source = _media(tmp_path)
+    photo_dir(hass).mkdir(parents=True)
+    (photo_dir(hass) / "p.jpg").write_bytes(b"PH")
+    _cross_device(monkeypatch)
+    migrate_media_photos(hass, [f"{OLD_MEDIA_FOLDER_URI}/p.jpg"])
+    assert not source.exists()
+    assert (photo_dir(hass) / "p.jpg").read_bytes() == b"PHOTO"

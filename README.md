@@ -65,7 +65,7 @@ Captures réalisées avec des **factures fictives** (aucune donnée réelle).
 | --- | --- |
 | ![Importer](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/import.png) | ![Exporter](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/export.png) |
 
-Les photos de factures ne sont visibles que par un administrateur. Un utilisateur non administrateur qui ouvre « Facture d'origine » reçoit un refus (code 403) :
+Les photos de factures ne sont visibles que par un administrateur. La carte ne propose pas le bouton photo aux autres utilisateurs, qui ne reçoivent pas non plus les identifiants des photos. Une demande directe de photo par un non-administrateur est refusée (code 403) :
 
 ![Refus 403 pour un utilisateur non administrateur](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/acces-non-admin.jpg)
 
