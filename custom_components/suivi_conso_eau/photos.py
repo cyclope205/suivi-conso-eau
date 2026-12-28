@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
+import shutil
 import uuid
 from pathlib import Path
 
@@ -146,10 +147,12 @@ def _move_one(source: Path, folder: Path) -> str | None:
         return None
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / source.name
-    if target.exists():
+    if target.exists() and target.stat().st_size == source.stat().st_size:
         source.unlink()  # déjà présente dans le nouveau dossier : on retire la copie du dossier media
     else:
-        source.replace(target)
+        # « media » et la configuration sont des montages distincts sur HA OS : un renommage y échoue,
+        # shutil.move copie puis supprime. Une copie partielle (taille différente) est recommencée.
+        shutil.move(source, target)
     return target.name
 
 

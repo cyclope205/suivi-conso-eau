@@ -20,8 +20,8 @@ def _f(value) -> float | None:
     return None if value is None else float(value)
 
 
-def _item(inv: Invoice, replaced_by: dict[str, str]) -> dict[str, Any]:
-    return {
+def _item(inv: Invoice, replaced_by: dict[str, str], photo_ids: bool) -> dict[str, Any]:
+    item = {
         "numero": inv.numero,
         "type": inv.type,
         "date_emission": inv.date_emission.isoformat(),
@@ -36,16 +36,20 @@ def _item(inv: Invoice, replaced_by: dict[str, str]) -> dict[str, Any]:
         "rubriques": {k: float(v) for k, v in inv.ht_by_rubrique().items()},
         "composantes": {k: float(v) for k, v in inv.components.items()},
         "remplacee_par": replaced_by.get(_key(inv.numero)),
-        "image": inv.image,
-        "image_verso": inv.image_verso,
+        "photo": bool(inv.image),
         "anomalies": len(inv.check()),
     }
+    # Les identifiants donnent accès au contenu (Tâche IA) : réservés aux administrateurs.
+    if photo_ids:
+        item["image"] = inv.image
+        item["image_verso"] = inv.image_verso
+    return item
 
 
-def build_summary(invoices: list[Invoice]) -> dict[str, Any]:
+def build_summary(invoices: list[Invoice], photo_ids: bool = True) -> dict[str, Any]:
     replaced_by = {_key(i.remplace): i.numero for i in invoices if i.remplace}
     ordered = sorted(invoices, key=lambda i: (i.periode_fin, i.date_emission))
-    items = [_item(i, replaced_by) for i in ordered]
+    items = [_item(i, replaced_by, photo_ids) for i in ordered]
     eff = effective(invoices)
     volume = sum((i.volume_m3 or 0 for i in eff), 0)
     cost = sum((i.gross.ttc for i in eff), 0)

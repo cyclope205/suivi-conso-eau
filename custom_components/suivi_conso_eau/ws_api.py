@@ -85,7 +85,7 @@ def _is_own_media(media_id: str) -> bool:
 def ws_summary(hass: HomeAssistant, connection, msg) -> None:
     manager = hass.data.get(DOMAIN)
     invoices = list(manager.invoices.values()) if manager else []
-    connection.send_result(msg["id"], build_summary(invoices))
+    connection.send_result(msg["id"], build_summary(invoices, photo_ids=connection.user.is_admin))
 
 
 @websocket_api.websocket_command(
