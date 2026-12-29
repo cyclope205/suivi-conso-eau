@@ -81,11 +81,9 @@ Les photos de factures ne sont visibles que par un administrateur. La carte ne p
 
 ## Installation
 
-### Via HACS (dépôt personnalisé)
+### Via HACS
 
-Suivi Conso Eau n'est pas dans la liste par défaut de HACS : le bouton ci-dessous propose de l'ajouter comme dépôt personnalisé.
-
-1. Ouvrir le dépôt dans HACS et l'installer :
+1. Dans HACS, rechercher « Suivi Conso Eau » et l'installer. S'il n'apparaît pas encore dans la recherche, l'ajouter comme dépôt personnalisé :
 
    [![Ouvrir dans HACS](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/badges/badge-hacs-fr.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyclope205&repository=suivi-conso-eau&category=integration)
    [![Ouvrir dans Marketplace](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/badges/badge-marketplace-fr.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=cyclope205&repository=suivi-conso-eau&category=integration)

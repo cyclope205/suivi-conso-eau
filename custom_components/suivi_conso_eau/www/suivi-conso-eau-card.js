@@ -339,6 +339,8 @@
     _subscribe() {
       var self = this;
       if (this._unsub || this._subscribing || !this._hass || !this._hass.connection || !this._hass.connection.subscribeEvents) return;
+      // Home Assistant refuse cet abonnement aux non-administrateurs : ils sont rafraîchis par les deux capteurs suivis dans set hass.
+      if (!this._hass.user || !this._hass.user.is_admin) return;
       this._subscribing = true;
       this._hass.connection.subscribeEvents(function () { self._load(); }, "suivi_conso_eau_updated").then(function (unsub) {
         self._subscribing = false;
