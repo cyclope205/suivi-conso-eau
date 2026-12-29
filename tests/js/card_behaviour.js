@@ -22,6 +22,9 @@ eval(fs.readFileSync(process.argv[2],'utf8'));
  el.hass=Object.assign({},hass);                // pas de double abonnement
  console.log('un seul abonnement :',subs.length===1?'ok':'KO');
  el.disconnectedCallback();console.log('désabonnement :',unsubbed===1?'ok':'KO');
+ const el2=new reg['suivi-conso-eau-card']();el2.isConnected=true;el2.setConfig({});
+ const user=Object.assign({},hass,{user:{is_admin:false}});el2.hass=user;el2.hass=Object.assign({},user);el2.connectedCallback();
+ console.log('aucun abonnement non-admin :',subs.length===1?'ok':'KO ('+subs.length+')');
  const leap=y=>(y%4===0&&y%100!==0)||y%400===0;
  const src=fs.readFileSync(process.argv[2],'utf8');
  console.log('formule bissextile dans la carte :',src.includes('cur.annee % 400 === 0')?'ok':'KO','| 1900:',leap(1900)?366:365,'2000:',leap(2000)?366:365,'2024:',leap(2024)?366:365);
