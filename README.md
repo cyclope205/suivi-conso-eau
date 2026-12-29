@@ -1,6 +1,6 @@
 # Suivi Conso Eau
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![HACS: Default](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![Release](https://img.shields.io/github/v/release/cyclope205/suivi-conso-eau)](https://github.com/cyclope205/suivi-conso-eau/releases)
 [![Build](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/validate.yml/badge.svg)](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/validate.yml)
 [![Tests](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/tests.yml/badge.svg)](https://github.com/cyclope205/suivi-conso-eau/actions/workflows/tests.yml)
@@ -83,12 +83,12 @@ Les photos de factures ne sont visibles que par un administrateur. La carte ne p
 
 ### Via HACS
 
-1. Dans HACS, rechercher « Suivi Conso Eau » et l'installer. S'il n'apparaît pas encore dans la recherche, l'ajouter comme dépôt personnalisé :
+1. Ouvrir Suivi Conso Eau dans HACS et l'installer :
 
    [![Ouvrir dans HACS](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/badges/badge-hacs-fr.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyclope205&repository=suivi-conso-eau&category=integration)
    [![Ouvrir dans Marketplace](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/badges/badge-marketplace-fr.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=cyclope205&repository=suivi-conso-eau&category=integration)
 
-   ou, dans HACS, menu ⋮ → Dépôts personnalisés → `https://github.com/cyclope205/suivi-conso-eau` → catégorie « Intégration ».
+   ou rechercher **Suivi Conso Eau** dans HACS.
 2. Redémarrer Home Assistant, puis vider le cache du navigateur (Ctrl+F5).
 3. Ajouter l'intégration :
    [![Ajouter l'intégration](https://raw.githubusercontent.com/cyclope205/suivi-conso-eau/main/docs/badges/badge-add-integration-fr.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=suivi_conso_eau)
